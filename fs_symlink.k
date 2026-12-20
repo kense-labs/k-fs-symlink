@@ -1,6 +1,6 @@
 namespace fs_symlink;
 import std;
-import .internal.core;
+import .internal.fs_symlink_core;
 
 struct LinkTable {
     count:    i64     = 0,
@@ -36,7 +36,7 @@ fn add_link(tbl: LinkTable&, src: const u8[:], dst: const u8[:]) -> i64 {
 
 fn find_link(tbl: LinkTable&, path: const u8[:]) -> i64 {
     for i in tbl.count {
-        if core::span_eq(tbl.pool[..], tbl.src_off[i], tbl.src_len[i], path) {
+        if fs_symlink_core::span_eq(tbl.pool[..], tbl.src_off[i], tbl.src_len[i], path) {
             return i;
         }
     }

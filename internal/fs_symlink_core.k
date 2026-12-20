@@ -1,4 +1,4 @@
-namespace core;
+namespace fs_symlink_core;
 import std;
 
 fn span_eq(buf: const u8[:], off: i64, len: i64, s: const u8[:]) -> bool {
