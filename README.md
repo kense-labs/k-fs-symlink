@@ -1,6 +1,6 @@
 # k-fs-symlink
 
-K0113 · 符号链接解析 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0113 · 符号链接解析 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 有界符号链接解析器，支持链式跳转、跳数上限与环路检测，超限时显式报错且不输出残缺目标。
 
@@ -11,7 +11,7 @@ K0113 · 符号链接解析 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import fs_symlink;`：
 
 ```sh
-k add kense-labs/k-fs-symlink --version "^0.1.0"
+k add kense-labs/k-fs-symlink --version "^0.1.1"
 k lock
 k audit
 ```
