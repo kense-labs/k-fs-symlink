@@ -1,0 +1,66 @@
+namespace fs_symlink;
+import std;
+import .internal.core;
+
+struct LinkTable {
+    count:    i64     = 0,
+    src_off:  i64[16] = [0; 16],
+    src_len:  i64[16] = [0; 16],
+    dst_off:  i64[16] = [0; 16],
+    dst_len:  i64[16] = [0; 16],
+    pool:     u8[512] = [0; 512],
+    pool_len: i64     = 0,
+}
+
+fn symlink_diagnostic(rc: i64) -> const u8[:] {
+    if rc == 0 { return "ok"; }
+    if rc == 1 { return "invalid path or hop limit"; }
+    return "symlink loop or hop limit exceeded";
+}
+
+fn add_link(tbl: LinkTable&, src: const u8[:], dst: const u8[:]) -> i64 {
+    if src.len == 0 || dst.len == 0 || tbl.count >= 16 || tbl.pool_len + src.len + dst.len > 512 {
+        return 1;
+    }
+    tbl.src_off[tbl.count] = tbl.pool_len;
+    tbl.src_len[tbl.count] = src.len;
+    for i in src.len { tbl.pool[tbl.pool_len + i] = src[i]; }
+    tbl.pool_len += src.len;
+    tbl.dst_off[tbl.count] = tbl.pool_len;
+    tbl.dst_len[tbl.count] = dst.len;
+    for i in dst.len { tbl.pool[tbl.pool_len + i] = dst[i]; }
+    tbl.pool_len += dst.len;
+    tbl.count += 1;
+    return 0;
+}
+
+fn find_link(tbl: LinkTable&, path: const u8[:]) -> i64 {
+    for i in tbl.count {
+        if core::span_eq(tbl.pool[..], tbl.src_off[i], tbl.src_len[i], path) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+fn resolve_link(tbl: LinkTable&, start: const u8[:], max_hops: i64, out: u8[>..]&, hops: i64&) -> i64 {
+    hops = 0;
+    if start.len == 0 || max_hops < 0 || max_hops > 16 {
+        return 1;
+    }
+    var cur: u8[>..] = [];
+    cur.append(start);
+    loop {
+        let idx = find_link(tbl, cur[..]);
+        if idx < 0 {
+            out.append(cur[..]);
+            return 0;
+        }
+        if hops >= max_hops { return 2; }
+        hops += 1;
+        let doff = tbl.dst_off[idx];
+        let dlen = tbl.dst_len[idx];
+        cur = [];
+        cur.append(tbl.pool[doff..doff + dlen]);
+    }
+}

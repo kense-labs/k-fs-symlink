@@ -1,0 +1,8 @@
+{
+  "scope": "有界符号链接解析器，支持链式跳转、跳数上限与环路检测，超限时显式报错且不输出残缺目标。",
+  "domain": "配置 3 跳链 a->b->c->file 与 2 跳环 loop1<->loop2，枚举最大跳数 0..4 与起点，验证精确跳数判定与环路拒绝。",
+  "mutant": [
+    "if hops >= max_hops { return 2; }",
+    "if hops > max_hops { return 2; }"
+  ]
+}
