@@ -23,5 +23,11 @@ fn main() {
     // 03: non-link resolves in 0 hops even with max_hops=0
     var out3: u8[>..] = [];
     assert(fs_symlink::resolve_link(tbl, "/plain", 0, out3, hops) == 0 && out3[..] == "/plain" && hops == 0);
+
+    // 04: empty path & invalid hop limit diagnostics
+    assert(fs_symlink::add_link(tbl, "", "/b") == 1);
+    let rc_inv = fs_symlink::resolve_link(tbl, "", 2, out3, hops);
+    assert(rc_inv == 1 && fs_symlink::symlink_diagnostic(rc_inv) == "invalid path or hop limit");
+    assert(fs_symlink::symlink_diagnostic(0) == "ok");
     print("E2E OK");
 }
