@@ -37,4 +37,11 @@ fn main() {
             k += 1;
         }
     }
+    var rl: u8[>..] = [];
+    let rc_rl = fs_symlink::read_link(tbl, "a", rl);
+    let ok_extra = rc_rl == 0 && rl[..] == "b" && fs_symlink::is_symlink(tbl, "a") && !fs_symlink::is_symlink(tbl, "target");
+    law(k, true, rc_rl == 0, ok_extra); k += 1;
+    let cyc = fs_symlink::has_cycle(tbl, "l1", 4);
+    let no_cyc = !fs_symlink::has_cycle(tbl, "a", 4);
+    law(k, true, cyc, cyc && no_cyc);
 }

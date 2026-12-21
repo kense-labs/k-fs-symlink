@@ -24,10 +24,20 @@ fn main() {
     var out3: u8[>..] = [];
     assert(fs_symlink::resolve_link(tbl, "/plain", 0, out3, hops) == 0 && out3[..] == "/plain" && hops == 0);
 
-    // 04: empty path & invalid hop limit diagnostics
+    // 04: is_symlink, read_link, has_cycle, reset_table
+    assert(fs_symlink::is_symlink(tbl, "/a") && !fs_symlink::is_symlink(tbl, "/plain"));
+    var rl: u8[>..] = [];
+    assert(fs_symlink::read_link(tbl, "/a", rl) == 0 && rl[..] == "/b");
+    assert(fs_symlink::read_link(tbl, "/plain", rl) == 1);
+    assert(fs_symlink::has_cycle(tbl, "/x", 8) && !fs_symlink::has_cycle(tbl, "/a", 8));
+
+    // 05: empty path & invalid hop limit diagnostics
     assert(fs_symlink::add_link(tbl, "", "/b") == 1);
     let rc_inv = fs_symlink::resolve_link(tbl, "", 2, out3, hops);
     assert(rc_inv == 1 && fs_symlink::symlink_diagnostic(rc_inv) == "invalid path or hop limit");
     assert(fs_symlink::symlink_diagnostic(0) == "ok");
+
+    fs_symlink::reset_table(tbl);
+    assert(!fs_symlink::is_symlink(tbl, "/a") && tbl.count == 0);
     print("E2E OK");
 }

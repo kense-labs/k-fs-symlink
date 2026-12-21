@@ -18,6 +18,11 @@ inline fn symlink_diagnostic(rc: i64) -> const u8[:] {
     return "symlink loop or hop limit exceeded";
 }
 
+inline fn reset_table(tbl: LinkTable&) {
+    tbl.count = 0;
+    tbl.pool_len = 0;
+}
+
 inline fn add_link(tbl: LinkTable&, src: const u8[:], dst: const u8[:]) -> i64 {
     if src.len == 0 || dst.len == 0 || tbl.count >= 16 || tbl.pool_len + src.len + dst.len > 512 {
         return 1;
@@ -43,24 +48,55 @@ inline fn find_link(tbl: LinkTable&, path: const u8[:]) -> i64 {
     return -1;
 }
 
+inline fn is_symlink(tbl: LinkTable&, path: const u8[:]) -> bool {
+    return path.len > 0 && find_link(tbl, path) >= 0;
+}
+
+inline fn read_link(tbl: LinkTable&, path: const u8[:], out: u8[>..]&) -> i64 {
+    if path.len == 0 { return 1; }
+    let idx = find_link(tbl, path);
+    if idx < 0 { return 1; }
+    let doff = tbl.dst_off[(idx) & 15];
+    let dlen = tbl.dst_len[(idx) & 15];
+    out.append(tbl.pool[doff..(doff + dlen)]);
+    return 0;
+}
+
 inline fn resolve_link(tbl: LinkTable&, start: const u8[:], max_hops: i64, out: u8[>..]&, hops: i64&) -> i64 {
     hops = 0;
     if start.len == 0 || max_hops < 0 || max_hops > 16 {
         return 1;
     }
-    var cur: u8[>..] = [];
-    cur.append(start);
+    var idx = find_link(tbl, start);
+    if idx < 0 {
+        out.append(start);
+        return 0;
+    }
+    var cur_off: i64 = 0;
+    var cur_len: i64 = 0;
     loop {
-        let idx = find_link(tbl, cur[..]);
+        if hops >= max_hops { return 2; }
+        hops += 1;
+        cur_off = tbl.dst_off[(idx) & 15];
+        cur_len = tbl.dst_len[(idx) & 15];
+        idx = find_link(tbl, tbl.pool[cur_off..(cur_off + cur_len)]);
         if idx < 0 {
-            out.append(cur[..]);
+            out.append(tbl.pool[cur_off..(cur_off + cur_len)]);
             return 0;
         }
-        if hops >= max_hops { return 2; }
+    }
+}
+
+inline fn has_cycle(tbl: LinkTable&, start: const u8[:], max_hops: i64) -> bool {
+    if start.len == 0 || max_hops < 0 || max_hops > 16 { return false; }
+    var hops: i64 = 0;
+    var idx = find_link(tbl, start);
+    while idx >= 0 {
+        if hops >= max_hops { return true; }
         hops += 1;
         let doff = tbl.dst_off[(idx) & 15];
         let dlen = tbl.dst_len[(idx) & 15];
-        cur = [];
-        cur.append(fs_symlink_core::_k_sub(tbl.pool[..], doff, doff + dlen));
+        idx = find_link(tbl, tbl.pool[doff..(doff + dlen)]);
     }
+    return false;
 }

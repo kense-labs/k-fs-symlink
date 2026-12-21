@@ -2,6 +2,14 @@
 
 All notable changes to `k-fs-symlink` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-21
+
+### Added
+- Added `is_symlink`, `read_link`, `has_cycle`, and `reset_table`.
+
+### Changed
+- Eliminated per-hop heap allocations in `resolve_link` by slicing directly from `LinkTable.pool`.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification
