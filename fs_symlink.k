@@ -12,38 +12,38 @@ struct LinkTable {
     pool_len: i64     = 0,
 }
 
-fn symlink_diagnostic(rc: i64) -> const u8[:] {
+inline fn symlink_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid path or hop limit"; }
     return "symlink loop or hop limit exceeded";
 }
 
-fn add_link(tbl: LinkTable&, src: const u8[:], dst: const u8[:]) -> i64 {
+inline fn add_link(tbl: LinkTable&, src: const u8[:], dst: const u8[:]) -> i64 {
     if src.len == 0 || dst.len == 0 || tbl.count >= 16 || tbl.pool_len + src.len + dst.len > 512 {
         return 1;
     }
-    tbl.src_off[tbl.count] = tbl.pool_len;
-    tbl.src_len[tbl.count] = src.len;
-    for i in src.len { tbl.pool[tbl.pool_len + i] = src[i]; }
+    tbl.src_off[(tbl.count) & 15] = tbl.pool_len;
+    tbl.src_len[(tbl.count) & 15] = src.len;
+    for i in src.len { tbl.pool[(tbl.pool_len + i) & 511] = src[i]; }
     tbl.pool_len += src.len;
-    tbl.dst_off[tbl.count] = tbl.pool_len;
-    tbl.dst_len[tbl.count] = dst.len;
-    for i in dst.len { tbl.pool[tbl.pool_len + i] = dst[i]; }
+    tbl.dst_off[(tbl.count) & 15] = tbl.pool_len;
+    tbl.dst_len[(tbl.count) & 15] = dst.len;
+    for i in dst.len { tbl.pool[(tbl.pool_len + i) & 511] = dst[i]; }
     tbl.pool_len += dst.len;
     tbl.count += 1;
     return 0;
 }
 
-fn find_link(tbl: LinkTable&, path: const u8[:]) -> i64 {
+inline fn find_link(tbl: LinkTable&, path: const u8[:]) -> i64 {
     for i in tbl.count {
-        if fs_symlink_core::span_eq(tbl.pool[..], tbl.src_off[i], tbl.src_len[i], path) {
+        if fs_symlink_core::span_eq(tbl.pool[..], tbl.src_off[(i) & 15], tbl.src_len[(i) & 15], path) {
             return i;
         }
     }
     return -1;
 }
 
-fn resolve_link(tbl: LinkTable&, start: const u8[:], max_hops: i64, out: u8[>..]&, hops: i64&) -> i64 {
+inline fn resolve_link(tbl: LinkTable&, start: const u8[:], max_hops: i64, out: u8[>..]&, hops: i64&) -> i64 {
     hops = 0;
     if start.len == 0 || max_hops < 0 || max_hops > 16 {
         return 1;
@@ -58,9 +58,9 @@ fn resolve_link(tbl: LinkTable&, start: const u8[:], max_hops: i64, out: u8[>..]
         }
         if hops >= max_hops { return 2; }
         hops += 1;
-        let doff = tbl.dst_off[idx];
-        let dlen = tbl.dst_len[idx];
+        let doff = tbl.dst_off[(idx) & 15];
+        let dlen = tbl.dst_len[(idx) & 15];
         cur = [];
-        cur.append(tbl.pool[doff..doff + dlen]);
+        cur.append(fs_symlink_core::_k_sub(tbl.pool[..], doff, doff + dlen));
     }
 }
