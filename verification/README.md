@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `32674977bec761d1b694caa8aa6dc85ffc2866a5`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `c4b17b3eaa8bf1a18ebd2a0cd932f73ccb03317c`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为有界符号链接解析器，支持链式跳转、跳数上限与环路检测，超限时显式报错且不输出残缺目标。
-- [独立判据及枚举](model.k) 生成 25 个观察值，期望为真的有 14 个，为假的有 11 个。
+- [独立判据及枚举](model.k) 生成 27 个观察值，期望为真的有 16 个，为假的有 11 个。
 - 输入边界为配置 3 跳链 a->b->c->file 与 2 跳环 loop1<->loop2，枚举最大跳数 0..4 与起点，验证精确跳数判定与环路拒绝。
-- 契约文件 SHA-256 为 `d1cf71da5a3341bd6e54d95be1e6fd1052465998717213d7675347ef8e4e0150`。
+- 契约文件 SHA-256 为 `18a4ac4e61b88abb5622f562e3f333c743ca307ff3150fa45b0864956b99ffa2`。
 
 ## 结果
 
 ```text
-states: 49 generated, 25 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=24 Evaluate=24
+states: 53 generated, 27 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=26 Evaluate=26
 VERDICT: PASS
-states: 51 generated, 26 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=25 Evaluate=25
+states: 55 generated, 28 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=27 Evaluate=27
 VERDICT: PASS
 ```
 
