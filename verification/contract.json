@@ -4,5 +4,12 @@
   "mutant": [
     "if hops >= max_hops { return 2; }",
     "if hops > max_hops { return 2; }"
-  ]
+  ],
+  "verifiedBounds": {
+    "full": 27,
+    "prefix": 26,
+    "previousFull": 25,
+    "previousSource": "32674977bec761d1b694caa8aa6dc85ffc2866a5",
+    "preservedRowsSha256": "6836bcb2ea46bc89fd3e2eb12f75385eeafddc2c7d2206b0adaf8ac69acea517"
+  }
 }
